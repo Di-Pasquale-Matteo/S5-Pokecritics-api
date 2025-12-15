@@ -19,6 +19,8 @@ use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -31,19 +33,19 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
         new GetCollection(),
         new Get(),
         new Post(
-            denormalizationContext: ["groups" => ['serialization:user:create']],
-            validationContext: ["groups" => ["Default", "validation:user:create"]],
+            denormalizationContext: ["groups" => ['user:create']],
+            validationContext: ["groups" => ["Default", "user:create"]],
             processor: UserProcessor::class
         ),
         new Patch(
-            denormalizationContext: ["groups" => ['serialization:user:update']],
+            denormalizationContext: ["groups" => ['user:update']],
             security: "is_granted('USER_EDIT', object)",
-            validationContext: ["groups" => ["Default", "validation:user:update"]],
+            validationContext: ["groups" => ["Default", "user:update"]],
             processor: UserProcessor::class
         ),
         new Delete(security: "is_granted('USER_EDIT', object)")
     ],
-    normalizationContext: ["groups" => ['serialization:user:read']],
+    normalizationContext: ["groups" => ['user:read', 'review:pokemon:read']],
 
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -51,14 +53,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['serialization:user:read'])]
+    #[Groups(['user:read', 'review:user:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank (groups: ["validation:user:create"])]
-    #[Assert\NotNull (groups: ["validation:user:create"])]
-    #[Assert\Length(min: 4, max: 20, minMessage: 'Il faut au moins 4 caractères!', maxMessage: 'Il ne faut pas dépasser 20 caractères')]
-    #[Groups(['serialization:user:read', 'serialization:user:create'])]
+    #[Assert\NotBlank (groups: ["user:create"])]
+    #[Assert\NotNull (groups: ["user:create"])]
+    #[Assert\Length(min: 4, max: 20, minMessage: 'The login needs to be at least 4 characters long!', maxMessage: 'The login can\'t be longer than 20 characters!')]
+    #[Groups(['user:read', 'user:create', 'review:user:read'])]
     private ?string $login = null;
 
     /**
@@ -74,26 +76,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ApiProperty(readable: false, writable: false)]
     private ?string $password = null;
 
-    #[Assert\NotBlank (groups: ["validation:user:create"])]
-    #[Assert\NotNull (groups: ["validation:user:create"])]
+    #[Assert\NotBlank (groups: ["user:create"])]
+    #[Assert\NotNull (groups: ["user:create"])]
     #[Assert\Length(min: 8, max: 30, minMessage: "Le mot de passe doit avoir au moins 8 caractères", maxMessage: "Le mot de passe ne peut pas dépasser 30 caractères")]
     #[Assert\Regex("#^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d\w\W]{8,30}$#", message: "Le mot de passe doit comporter au moins une minuscule, une majuscule et un chiffre")]
     #[ApiProperty(readable: false)]
-    #[Groups(['serialization:user:create', 'serialization:user:update'])]
+    #[Groups(['user:create', 'user:update'])]
     private ?string $plainPassword = null;
 
 
     #[ApiProperty(readable: false)]
-    #[UserPassword (groups: ["validation:user:update"])]
-    #[Groups(['serialization:user:update'])]
+    #[UserPassword (groups: ["user:update"])]
+    #[Groups(['user:update'])]
     private ?string $currentPlainPassword = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank (groups: ["validation:user:create"])]
-    #[Assert\NotNull (groups: ["validation:user:create"])]
-    #[Assert\Email(message: 'L\'adresse email n\'est pas valide')]
-    #[Groups(['serialization:user:read','serialization:user:create', 'serialization:user:update'])]
-    private ?string $adresseEmail = null;
+    #[Assert\NotBlank (groups: ["user:create"])]
+    #[Assert\NotNull (groups: ["user:create"])]
+    #[Assert\Email(message: 'This emailAddress is invalid')]
+    #[Groups(['user:read','user:create', 'user:update', 'review:user:read'])]
+    private ?string $emailAddress = null;
+
+    /**
+     * @var Collection<int, Review>
+     */
+    #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'reviewer', cascade: ['persist'], orphanRemoval: true)]
+    #[Groups(['user:read'])]
+    private Collection $reviews;
+
+    public function __construct()
+    {
+        $this->reviews = new ArrayCollection();
+    }
+
 
     public function getId(): ?int
     {
@@ -193,14 +208,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // @deprecated, to be removed when upgrading to Symfony 8
     }
 
-    public function getAdresseEmail(): ?string
+    public function getEmailAddress(): ?string
     {
-        return $this->adresseEmail;
+        return $this->emailAddress;
     }
 
-    public function setAdresseEmail(string $adresseEmail): static
+    public function setEmailAddress(string $emailAddress): static
     {
-        $this->adresseEmail = $adresseEmail;
+        $this->emailAddress = $emailAddress;
 
         return $this;
     }
@@ -213,6 +228,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPremium(bool $premium): static
     {
         $this->premium = $premium;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Review>
+     */
+    public function getReviews(): Collection
+    {
+        return $this->reviews;
+    }
+
+    public function addReview(Review $review): static
+    {
+        if (!$this->reviews->contains($review)) {
+            $this->reviews->add($review);
+            $review->setReviewer($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReview(Review $review): static
+    {
+        if ($this->reviews->removeElement($review)) {
+            // set the owning side to null (unless already changed)
+            if ($review->getReviewer() === $this) {
+                $review->setReviewer(null);
+            }
+        }
 
         return $this;
     }
