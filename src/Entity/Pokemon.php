@@ -3,6 +3,11 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\PokemonRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -13,8 +18,20 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PokemonRepository::class)]
 #[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Get(),
+        new Post(
+            denormalizationContext: ["groups" => ['pokemon:write']],
+            validationContext: ["groups" => ["Default", "pokemon:write"]],
+        ),
+        new Patch(
+            denormalizationContext: ["groups" => ['pokemon:update']],
+            validationContext: ["groups" => ["Default", "pokemon:update"]],
+        ),
+        new Delete()
+    ],
     normalizationContext: ["groups" => ['pokemon:read', 'review:user:read']],
-    denormalizationContext: ["groups" => ['pokemon:write']]
 )]
 class Pokemon
 {
@@ -28,14 +45,14 @@ class Pokemon
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: "The review can\'t be longer than 255 characters", groups: ['review:pokemon:write'])]
-    #[Groups(['pokemon:read', 'review:pokemon:read'])]
+    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::INTEGER)]
-    #[Groups(['pokemon:read', 'review:pokemon:read'])]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\Positive(groups: ['pokemon:write'])]
+    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?int $hp = null;
 
     #[ORM\Column(type: Types::JSON)]
@@ -45,7 +62,7 @@ class Pokemon
         choices: ['Feu', 'Eau', 'Plante', 'Electrik', 'Psy', 'Combat', 'Roche', 'Sol', 'Vol', 'Insecte', 'Spectre', 'Dragon', 'Ténèbres', 'Acier', 'Fée'],
         multiple: true
     )]
-    #[Groups(['pokemon:read', 'review:pokemon:read'])]
+    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private array $types = [];
 
     /**
