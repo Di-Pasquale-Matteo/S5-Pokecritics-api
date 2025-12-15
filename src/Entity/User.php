@@ -70,7 +70,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private array $roles = [];
 
     /**
-     * @var string The hashed password
+     * @var ?string The hashed password
      */
     #[ORM\Column]
     #[ApiProperty(readable: false, writable: false)]
@@ -220,18 +220,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function isPremium(): ?bool
-    {
-        return $this->premium;
-    }
-
-    public function setPremium(bool $premium): static
-    {
-        $this->premium = $premium;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Review>
      */
@@ -252,11 +240,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function removeReview(Review $review): static
     {
-        if ($this->reviews->removeElement($review)) {
-            // set the owning side to null (unless already changed)
-            if ($review->getReviewer() === $this) {
-                $review->setReviewer(null);
-            }
+        // set the owning side to null (unless already changed)
+        if ($this->reviews->removeElement($review) && $review->getReviewer() === $this) {
+            $review->setReviewer(null);
         }
 
         return $this;

@@ -4,8 +4,14 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\State\CreateProvider;
 use App\Repository\ReviewRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -14,41 +20,105 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
 #[UniqueEntity(fields: ['reviewer', 'subject'], message: "User cannot leave more than one review for a pokemon")]
 #[ApiResource(
+    uriTemplate: '/users/{idUser}/reviews',
     operations: [
-        new Post(),
-        new Delete()
+        new Post(provider: CreateProvider::class),
+        new GetCollection(),
     ],
-    normalizationContext: ["groups" => ['review:read']],
-    denormalizationContext: ["groups" => ['review:write']],
-    validationContext: ["groups" => ['Default', 'review:write']]
+    uriVariables: [
+        'idUser' => new Link(
+            toProperty: 'user',
+            fromClass: User::class,
+        )
+    ],
+    normalizationContext: ["groups" => ["review:pokemon:read"]],
+    denormalizationContext: ["groups" => ['review:pokemon:write']],
+    validationContext: ["groups" => ["Default", "review:pokemon:write"]],
+)]
+#[ApiResource(
+    uriTemplate: '/users/{idUser}/reviews/{idReview}',
+    operations: [
+        new Get(),
+        new Patch(
+            denormalizationContext: ["groups" => ['review:pokemon:update']],
+            validationContext: ["groups" => ["Default", "review:pokemon:update"]]
+        ),
+        new Delete(),
+    ],
+    uriVariables: [
+        'idUser' => new Link(
+            toProperty: 'user',
+            fromClass: User::class,
+        ),
+        'idReview' => new Link(
+            fromClass: Review::class,
+        )
+    ],
+    normalizationContext: ["groups" => ["review:pokemon:read"]],
+)]
+#[ApiResource(
+    uriTemplate: '/pokemons/{idPokemon}/reviews',
+    operations: [
+        new GetCollection(),
+    ],
+    uriVariables: [
+        'idPokemon' => new Link(
+            toProperty: 'pokemon',
+            fromClass: Pokemon::class,
+        )
+    ],
+    normalizationContext: ["groups" => ['review:user:read']],
+)]
+#[ApiResource(
+    uriTemplate: '/pokemons/{idPokemon}/reviews/{idReview}',
+    operations: [
+        new Get(),
+        new Delete(),
+    ],
+    uriVariables: [
+        'idPokemon' => new Link(
+            toProperty: 'pokemon',
+            fromClass: Pokemon::class,
+        ),
+        'idReview' => new Link(
+            fromClass: Review::class,
+        )
+    ],
+    normalizationContext: ["groups" => ['review:user:read']]
 )]
 class Review
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['review:read', 'review:user:read', 'review:pokemon:read'])]
+    #[Groups(['review:user:read', 'review:pokemon:read'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'reviews')]
     #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
-    #[Assert\NotBlank(groups: ['review:write', 'user:write'])]
-    #[Assert\NotNull(groups: ['review:write', 'user:write'])]
-    #[Groups(['review:read', 'review:write', 'review:user:read'])]
+    #[Groups(['review:user:read'])]
     private ?User $reviewer = null;
 
     #[ORM\ManyToOne(inversedBy: 'reviews')]
     #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
-    #[Assert\NotBlank(groups: ['review:write'])]
-    #[Assert\NotNull(groups: ['review:write'])]
-    #[Groups(['review:read', 'review:write', 'review:pokemon:read'])]
+    #[Assert\NotBlank(groups: ['review:pokemon:write'])]
+    #[Assert\NotNull(groups: ['review:pokemon:write'])]
+    #[Groups(['review:pokemon:write', 'review:pokemon:read'])]
     private ?Pokemon $subject = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: Types::INTEGER)]
+    #[Assert\NotBlank(groups: ['review:pokemon:write'])]
+    #[Assert\NotNull(groups: ['review:pokemon:write'])]
+    #[Assert\Range(notInRangeMessage: 'The score should be a number between 0 and 10', min: 0, max: 10, groups:['review:pokemon:write'])]
+    #[Groups(['review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
     private ?int $score = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $text_content = null;
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(groups: ['review:pokemon:write'])]
+    #[Assert\NotNull(groups: ['review:pokemon:write'])]
+    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: 'The review can\'t be longer than 255 characters', groups: ['review:pokemon:write'])]
+    #[Groups(['review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
+    private ?string $message = null;
 
     public function getId(): ?int
     {
@@ -91,14 +161,14 @@ class Review
         return $this;
     }
 
-    public function getTextContent(): ?string
+    public function getMessage(): ?string
     {
-        return $this->text_content;
+        return $this->message;
     }
 
-    public function setTextContent(string $text_content): static
+    public function setMessage(string $message): static
     {
-        $this->text_content = $text_content;
+        $this->message = $message;
 
         return $this;
     }

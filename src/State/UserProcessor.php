@@ -25,7 +25,6 @@ class UserProcessor implements ProcessorInterface
             $data->eraseCredentials();
         }
 
-        //Sauvegarde en base
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
     }
 }

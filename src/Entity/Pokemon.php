@@ -24,15 +24,23 @@ class Pokemon
     #[Groups(['pokemon:read', 'review:pokemon:read'])]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(groups: ['pokemon:write'])]
+    #[Assert\NotNull(groups: ['pokemon:write'])]
+    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: "The review can\'t be longer than 255 characters", groups: ['review:pokemon:write'])]
     #[Groups(['pokemon:read', 'review:pokemon:read'])]
     private ?string $name = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: Types::INTEGER)]
     #[Groups(['pokemon:read', 'review:pokemon:read'])]
+    #[Assert\NotBlank(groups: ['pokemon:write'])]
+    #[Assert\NotNull(groups: ['pokemon:write'])]
+    #[Assert\Positive(groups: ['pokemon:write'])]
     private ?int $hp = null;
 
     #[ORM\Column(type: Types::JSON)]
+    #[Assert\NotBlank(groups: ['pokemon:write'])]
+    #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\Choice(
         choices: ['Feu', 'Eau', 'Plante', 'Electrik', 'Psy', 'Combat', 'Roche', 'Sol', 'Vol', 'Insecte', 'Spectre', 'Dragon', 'Ténèbres', 'Acier', 'Fée'],
         multiple: true
@@ -115,11 +123,9 @@ class Pokemon
 
     public function removeReview(Review $review): static
     {
-        if ($this->reviews->removeElement($review)) {
-            // set the owning side to null (unless already changed)
-            if ($review->getSubject() === $this) {
-                $review->setSubject(null);
-            }
+        // set the owning side to null (unless already changed)
+        if ($this->reviews->removeElement($review) && $review->getSubject() === $this) {
+            $review->setSubject(null);
         }
 
         return $this;
