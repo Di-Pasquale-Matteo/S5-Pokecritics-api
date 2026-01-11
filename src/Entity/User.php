@@ -25,9 +25,16 @@ use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity('login', message : "Cette valeur de login est déjà prise!")]
-#[UniqueEntity('$emailAddress', message : "Cette valeur d'email est déjà prise!")]
-#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_LOGIN', fields: ['login'])]
-#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['adresseEmail'])]
+#[UniqueEntity('emailAddress', message : "Cette valeur d'email est déjà prise!")]
+#[ORM\Table(
+    name: 'user',
+    uniqueConstraints: [
+        new ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_LOGIN', columns: ['login']),
+        new ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', columns: ['emailAddress']),
+    ],
+)]
+#[UniqueEntity('login', message: "Cette valeur de login est déjà prise!")]
+#[UniqueEntity('emailAddress', message: "Cette valeur d'email est déjà prise!")]
 #[ApiResource(
     operations: [
         new GetCollection(),
@@ -101,7 +108,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var Collection<int, Review>
      */
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'reviewer', cascade: ['persist'], orphanRemoval: true)]
-    #[Groups(['user:read'])]
     private Collection $reviews;
 
     public function __construct()
