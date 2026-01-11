@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -9,6 +10,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\PokemonRepository;
+use App\State\PokemonProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -24,10 +26,12 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(
             denormalizationContext: ["groups" => ['pokemon:write']],
             validationContext: ["groups" => ["Default", "pokemon:write"]],
+            processor: PokemonProcessor::class
         ),
         new Patch(
             denormalizationContext: ["groups" => ['pokemon:update']],
             validationContext: ["groups" => ["Default", "pokemon:update"]],
+            processor: PokemonProcessor::class
         ),
         new Delete()
     ],
@@ -44,9 +48,24 @@ class Pokemon
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
-    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: "The review can\'t be longer than 255 characters", groups: ['review:pokemon:write'])]
+    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: "The review can\'t be longer than 255 characters", groups: ['pokemon:write', 'pokemon:update'])]
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?string $name = null;
+
+    #[ORM\Column(type: Types::INTEGER)]
+    #[Assert\NotBlank(groups: ['pokemon:write'])]
+    #[Assert\NotNull(groups: ['pokemon:write'])]
+    #[Assert\Positive(groups: ['pokemon:write'])]
+    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
+    private ?int $officialPokemonId = null;
+
+    /**
+     * @var ?string The url to the image
+     */
+    #[ORM\Column]
+    #[ApiProperty(writable: false)]
+    #[Groups(['pokemon:read', 'review:pokemon:read'])]
+    private ?string $imageUrl = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
@@ -94,6 +113,26 @@ class Pokemon
         $this->name = $name;
 
         return $this;
+    }
+
+    public function getOfficialPokemonId(): ?int
+    {
+        return $this->officialPokemonId;
+    }
+
+    public function setOfficialPokemonId(?int $officialPokemonId): void
+    {
+        $this->officialPokemonId = $officialPokemonId;
+    }
+
+    public function getImageUrl(): ?string
+    {
+        return $this->imageUrl;
+    }
+
+    public function setImageUrl(?string $imageUrl): void
+    {
+        $this->imageUrl = $imageUrl;
     }
 
     public function getHp(): ?int
