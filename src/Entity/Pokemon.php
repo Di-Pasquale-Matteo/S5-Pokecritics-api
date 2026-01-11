@@ -20,6 +20,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PokemonRepository::class)]
 #[ApiResource(
+    shortName: 'Pokemons',
     operations: [
         new GetCollection(),
         new Get(),
@@ -35,7 +36,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Delete()
     ],
-    normalizationContext: ["groups" => ['pokemon:read', 'review:user:read']],
+    normalizationContext: ["groups" => ['pokemon:read']],
 )]
 class Pokemon
 {
@@ -48,14 +49,14 @@ class Pokemon
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
-    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: "The review can\'t be longer than 255 characters", groups: ['pokemon:write', 'pokemon:update'])]
+    #[Assert\Length(min: 3, max: 255, minMessage: 'The name can\'t be shorter than 3 characters', maxMessage: "The name can\'t be longer than 255 characters", groups: ['pokemon:write', 'pokemon:update'])]
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
-    #[Assert\Positive(groups: ['pokemon:write'])]
+    #[Assert\GreaterThan(value:0, groups: ['pokemon:write', 'pokemon:update'])]
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?int $officialPokemonId = null;
 
@@ -70,7 +71,7 @@ class Pokemon
     #[ORM\Column(type: Types::INTEGER)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
-    #[Assert\Positive(groups: ['pokemon:write'])]
+    #[Assert\GreaterThan(value:0, groups: ['pokemon:write', 'pokemon:update'])]
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?int $hp = null;
 
@@ -78,8 +79,9 @@ class Pokemon
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\Choice(
-        choices: ['Feu', 'Eau', 'Plante', 'Electrik', 'Psy', 'Combat', 'Roche', 'Sol', 'Vol', 'Insecte', 'Spectre', 'Dragon', 'Ténèbres', 'Acier', 'Fée'],
-        multiple: true
+        choices: ['Normal','Feu', 'Eau', 'Plante', 'Electrik', 'Psy', 'Combat', 'Roche', 'Sol', 'Vol', 'Insecte', 'Spectre', 'Dragon', 'Ténèbres', 'Acier', 'Fée'],
+        multiple: true,
+        groups: ['pokemon:write', 'pokemon:update']
     )]
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private array $types = [];
@@ -88,7 +90,6 @@ class Pokemon
      * @var Collection<int, Review>
      */
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'subject', cascade: ['persist'], orphanRemoval: true)]
-    #[Groups(['serialization:pokemon:read'])]
     private Collection $reviews;
 
     public function __construct()

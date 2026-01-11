@@ -22,7 +22,7 @@ class PokemonProcessor implements ProcessorInterface
          * @var ?Pokemon $data
          */
         if($data->getOfficialPokemonId() != null) {
-            $imageUrl = "ex" . $data->getOfficialPokemonId();
+            $imageUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" . $data->getOfficialPokemonId() . ".png";
             $data->setImageUrl($imageUrl);
         }
 
