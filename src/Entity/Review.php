@@ -9,7 +9,6 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
-use ApiPlatform\State\CreateProvider;
 use App\Repository\ReviewRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -22,12 +21,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     uriTemplate: '/users/{idUser}/reviews',
     operations: [
-        new Post(provider: CreateProvider::class),
+        new Post(),
         new GetCollection(),
     ],
     uriVariables: [
         'idUser' => new Link(
-            toProperty: 'user',
+            toProperty: 'reviewer',
             fromClass: User::class,
         )
     ],
@@ -47,7 +46,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     uriVariables: [
         'idUser' => new Link(
-            toProperty: 'user',
+            toProperty: 'reviewer',
             fromClass: User::class,
         ),
         'idReview' => new Link(
@@ -63,7 +62,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     uriVariables: [
         'idPokemon' => new Link(
-            toProperty: 'pokemon',
+            toProperty: 'subject',
             fromClass: Pokemon::class,
         )
     ],
@@ -77,7 +76,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     uriVariables: [
         'idPokemon' => new Link(
-            toProperty: 'pokemon',
+            toProperty: 'subject',
             fromClass: Pokemon::class,
         ),
         'idReview' => new Link(
@@ -109,14 +108,14 @@ class Review
     #[ORM\Column(type: Types::INTEGER)]
     #[Assert\NotBlank(groups: ['review:pokemon:write'])]
     #[Assert\NotNull(groups: ['review:pokemon:write'])]
-    #[Assert\Range(notInRangeMessage: 'The score should be a number between 0 and 10', min: 0, max: 10, groups:['review:pokemon:write'])]
+    #[Assert\Range(notInRangeMessage: 'The score should be a number between 0 and 10', min: 0, max: 10, groups:['review:pokemon:write', 'review:pokemon:update'])]
     #[Groups(['review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
     private ?int $score = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(groups: ['review:pokemon:write'])]
     #[Assert\NotNull(groups: ['review:pokemon:write'])]
-    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: 'The review can\'t be longer than 255 characters', groups: ['review:pokemon:write'])]
+    #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: 'The review can\'t be longer than 255 characters', groups: ['review:pokemon:write', 'review:pokemon:update'])]
     #[Groups(['review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
     private ?string $message = null;
 
