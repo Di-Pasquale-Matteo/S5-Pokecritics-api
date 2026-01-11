@@ -25,7 +25,7 @@ use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity('login', message : "Cette valeur de login est déjà prise!")]
-#[UniqueEntity('adresseEmail', message : "Cette valeur d'email est déjà prise!")]
+#[UniqueEntity('$emailAddress', message : "Cette valeur d'email est déjà prise!")]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_LOGIN', fields: ['login'])]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['adresseEmail'])]
 #[ApiResource(
@@ -39,11 +39,11 @@ use Doctrine\Common\Collections\Collection;
         ),
         new Patch(
             denormalizationContext: ["groups" => ['user:update']],
-            security: "is_granted('USER_EDIT', object)",
+            //security: "is_granted('USER_EDIT', object)",
             validationContext: ["groups" => ["Default", "user:update"]],
             processor: UserProcessor::class
         ),
-        new Delete(security: "is_granted('USER_EDIT', object)")
+        new Delete()//security: "is_granted('USER_EDIT', object)")
     ],
     normalizationContext: ["groups" => ['user:read', 'review:pokemon:read']],
 
