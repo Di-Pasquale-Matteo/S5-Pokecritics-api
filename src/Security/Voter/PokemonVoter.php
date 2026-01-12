@@ -5,8 +5,9 @@ namespace App\Security\Voter;
 use App\Entity\Pokemon;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-class PokemonVoter
+class PokemonVoter extends Voter
 {
     public const EDIT = 'POKEMON_EDIT';
     public const DELETE= 'POKEMON_DELETE';

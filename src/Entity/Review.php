@@ -21,7 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     uriTemplate: '/users/{idUser}/reviews',
     operations: [
-        new Post(),
+        new Post(security: "object.getPokemon()->isValidated()"),
         new GetCollection(),
     ],
     uriVariables: [

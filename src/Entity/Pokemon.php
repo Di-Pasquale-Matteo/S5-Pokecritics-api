@@ -94,6 +94,12 @@ class Pokemon
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'subject', cascade: ['persist'], orphanRemoval: true)]
     private Collection $reviews;
 
+
+    #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['pokemon:read'])]
+    #[ApiProperty(writable: false)]
+    private bool $validated = false;
+
     public function __construct()
     {
         $this->reviews = new ArrayCollection();
@@ -189,4 +195,16 @@ class Pokemon
 
         return $this;
     }
+
+    public function isValidated(): bool
+    {
+        return $this->validated;
+    }
+
+    public function setValidated(bool $validated): self
+    {
+        $this->validated = $validated;
+        return $this;
+    }
+
 }
