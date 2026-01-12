@@ -42,7 +42,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ["groups" => ['review:pokemon:update']],
             validationContext: ["groups" => ["Default", "review:pokemon:update"]]
         ),
-        new Delete(),
+        new Delete(security: "is_granted('REVIEW_DELETE')"),
     ],
     uriVariables: [
         'idUser' => new Link(
@@ -72,7 +72,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     uriTemplate: '/pokemons/{idPokemon}/reviews/{idReview}',
     operations: [
         new Get(),
-        new Delete(),
+        new Delete(security: "is_granted('REVIEW_DELETE')"),
     ],
     uriVariables: [
         'idPokemon' => new Link(
