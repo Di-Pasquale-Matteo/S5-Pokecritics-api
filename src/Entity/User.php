@@ -46,11 +46,11 @@ use Doctrine\Common\Collections\Collection;
         ),
         new Patch(
             denormalizationContext: ["groups" => ['user:update']],
-            //security: "is_granted('USER_EDIT', object)",
+            security: "is_granted('USER_EDIT', object)",
             validationContext: ["groups" => ["Default", "user:update"]],
             processor: UserProcessor::class
         ),
-        new Delete()//security: "is_granted('USER_EDIT', object)")
+        new Delete(security: "is_granted('USER_DELETE', object)")
     ],
     normalizationContext: ["groups" => ['user:read', 'review:pokemon:read']],
 

@@ -27,14 +27,16 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Post(
             denormalizationContext: ["groups" => ['pokemon:write']],
             validationContext: ["groups" => ["Default", "pokemon:write"]],
-            processor: PokemonProcessor::class
+            processor: PokemonProcessor::class,
+            security: "is_granted('ROLE_USER')",
         ),
         new Patch(
             denormalizationContext: ["groups" => ['pokemon:update']],
             validationContext: ["groups" => ["Default", "pokemon:update"]],
-            processor: PokemonProcessor::class
+            processor: PokemonProcessor::class,
+            security: "is_granted('POKEMON_EDIT')"
         ),
-        new Delete()
+        new Delete(security: "is_granted('POKEMON_DELETE')")
     ],
     normalizationContext: ["groups" => ['pokemon:read']],
 )]
