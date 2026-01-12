@@ -21,6 +21,10 @@ class ReviewTest extends ApiTestCase
         if (isset($data['hydra:member']) && is_array($data['hydra:member'])) {
             return $data['hydra:member'];
         }
+        // JSON-LD
+        if (isset($data['member']) && is_array($data['member'])) {
+            return $data['member'];
+        }
         return array_is_list($data) ? $data : [];
     }
 
