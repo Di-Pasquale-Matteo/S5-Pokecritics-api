@@ -4,11 +4,14 @@ namespace App\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\Entity\Review;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Component\Yaml\Exception\RuntimeException;
 
 class ReviewPostProcessor implements ProcessorInterface
 {
@@ -29,6 +32,18 @@ class ReviewPostProcessor implements ProcessorInterface
             }
             $data->setReviewer($user);
         }
+
+        $existing = $this->em->getRepository(Review::class)->findOneBy([
+            'reviewer' => $data->getReviewer(),
+            'subject'  => $data->getSubject(),
+        ]);
+
+        if ($existing !== null) {
+            throw new UnprocessableEntityHttpException(
+                'User cannot leave more than one review for this Pokémon.'
+            );
+        }
+
 
         $errors = $this->validator->validate($data, null, ['Default', 'review:pokemon:write']);
         if (count($errors) > 0) {
