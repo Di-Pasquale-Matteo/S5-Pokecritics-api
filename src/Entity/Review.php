@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\ReviewRepository;
+use App\State\ReviewPostProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -21,7 +22,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     uriTemplate: '/users/{idUser}/reviews',
     operations: [
-        new Post(),
+        new Post(
+            processor: ReviewPostProcessor::class
+        ),
         new GetCollection(),
     ],
     uriVariables: [
@@ -109,14 +112,14 @@ class Review
     #[Assert\NotBlank(groups: ['review:pokemon:write'])]
     #[Assert\NotNull(groups: ['review:pokemon:write'])]
     #[Assert\Range(notInRangeMessage: 'The score should be a number between 0 and 10', min: 0, max: 10, groups:['review:pokemon:write', 'review:pokemon:update'])]
-    #[Groups(['review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
+    #[Groups(['review:user:read', 'review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
     private ?int $score = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(groups: ['review:pokemon:write'])]
     #[Assert\NotNull(groups: ['review:pokemon:write'])]
     #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: 'The review can\'t be longer than 255 characters', groups: ['review:pokemon:write', 'review:pokemon:update'])]
-    #[Groups(['review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
+    #[Groups(['review:user:read', 'review:pokemon:write', 'review:pokemon:read', 'review:pokemon:update'])]
     private ?string $message = null;
 
     public function getId(): ?int

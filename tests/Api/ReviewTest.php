@@ -1,8 +1,9 @@
 <?php
 namespace App\Tests\Api;
 
-use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
+use App\Tests\Util\AbstractApiTestCase;
 use App\Tests\Util\JwtHelper;
+use PHPUnit\TextUI\TestFileNotFoundException;
 
 /**
  * Integration tests for the Review subresources.
@@ -11,10 +12,8 @@ use App\Tests\Util\JwtHelper;
  *  - /api/users/{idUser}/reviews (POST, GET collection, item GET/PATCH/DELETE)
  *  - /api/pokemons/{idPokemon}/reviews (GET collection, item GET/DELETE)
  */
-class ReviewTest extends ApiTestCase
+class ReviewTest extends AbstractApiTestCase
 {
-    protected static ?bool $alwaysBootKernel = true;
-
     private function getCollectionMembers(array $data): array
     {
         // normalize effect whether hydra is used or not
@@ -56,13 +55,13 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         // Seed user and pokemon
-        $user    = $this->createUserAndReturnData($client, 'u_reader', 'ValidP4ssword', 'reader@example.com');
+        $user    = $this->createUserAndReturnData($client, 'u_reader', 'ValidP4ssword!', 'reader@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Salameche', 4, 80, ['Feu']);
 
         // Create one review under user subresource
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
             'json' => [
-                'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
+                'subject' => $pokemon['@id'],
                 'score'   => 7,
                 'message' => 'Good pokemon',
             ],
@@ -124,16 +123,11 @@ class ReviewTest extends ApiTestCase
 
         // Seed user and obtain JWT
         $user  = $this->createUserAndReturnData($client, 'u_poster', 'ValidP4ssword', 'poster@example.com');
-        $token = JwtHelper::obtainToken($client, 'u_poster', 'ValidP4ssword');
-
         // Seed pokemon
         $pokemon = $this->createPokemonAndReturnData($client, 'Bulbizarre', 1, 120, ['Plante']);
 
         // POST review under /users/{idUser}/reviews with subject IRI
         $response = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => [
-                'Authorization' => 'Bearer '.$token,
-            ],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 9,
@@ -155,14 +149,12 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_validator', 'ValidP4ssword', 'validator@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_validator', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Rondoudou', 39, 90, ['Fée']);
 
         $subjectIri = $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'];
 
         // Score below range
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $subjectIri,
                 'score'   => -1,
@@ -173,7 +165,6 @@ class ReviewTest extends ApiTestCase
 
         // Score above range
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $subjectIri,
                 'score'   => 11,
@@ -184,7 +175,6 @@ class ReviewTest extends ApiTestCase
 
         // Message too short
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $subjectIri,
                 'score'   => 5,
@@ -195,7 +185,6 @@ class ReviewTest extends ApiTestCase
 
         // Missing subject
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'score'   => 5,
                 'message' => 'Missing subject should fail',
@@ -209,13 +198,11 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_unique', 'ValidP4ssword', 'unique@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_unique', 'ValidP4ssword');
         $pokemon   = $this->createPokemonAndReturnData($client, 'Evoli', 133, 95, ['Normal']);
         $subjectIri = $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'];
 
         // First review OK
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $subjectIri,
                 'score'   => 6,
@@ -226,7 +213,6 @@ class ReviewTest extends ApiTestCase
 
         // Second review for same (reviewer, subject) must fail
         $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $subjectIri,
                 'score'   => 7,
@@ -241,7 +227,6 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_editor', 'ValidP4ssword', 'editor@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_editor', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Bulbizarre', 1, 120, ['Plante']);
 
         // Create another pokemon to attempt subject change later
@@ -249,7 +234,6 @@ class ReviewTest extends ApiTestCase
 
         // Create review
         $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 8,
@@ -263,7 +247,6 @@ class ReviewTest extends ApiTestCase
         $response = $client->request('PATCH', $reviewIri, [
             'headers' => [
                 'Content-Type' => 'application/merge-patch+json',
-                'Authorization' => 'Bearer '.$token,
             ],
             'json' => [
                 'score'   => 9,
@@ -279,7 +262,6 @@ class ReviewTest extends ApiTestCase
         $response = $client->request('PATCH', $reviewIri, [
             'headers' => [
                 'Content-Type' => 'application/merge-patch+json',
-                'Authorization' => 'Bearer '.$token,
             ],
             'json' => [
                 'subject'  => $other['@id'] ?? '/api/pokemons/'.$other['id'],
@@ -303,11 +285,9 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_editor2', 'ValidP4ssword', 'editor2@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_editor2', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Psykokwak', 54, 70, ['Eau']);
 
         $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 5,
@@ -321,7 +301,6 @@ class ReviewTest extends ApiTestCase
         $client->request('PATCH', $reviewIri, [
             'headers' => [
                 'Content-Type'  => 'application/merge-patch+json',
-                'Authorization' => 'Bearer '.$token,
             ],
             'json' => ['score' => -1],
         ]);
@@ -331,7 +310,6 @@ class ReviewTest extends ApiTestCase
         $client->request('PATCH', $reviewIri, [
             'headers' => [
                 'Content-Type'  => 'application/merge-patch+json',
-                'Authorization' => 'Bearer '.$token,
             ],
             'json' => ['message' => 'bad'],
         ]);
@@ -343,11 +321,9 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_deleter', 'ValidP4ssword', 'deleter@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_deleter', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Onix', 95, 120, ['Roche']);
 
         $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 6,
@@ -358,7 +334,6 @@ class ReviewTest extends ApiTestCase
         $reviewIri = $created['@id'] ?? '/api/users/'.$user['id'].'/reviews/'.$created['id'];
 
         $client->request('DELETE', $reviewIri, [
-            'headers' => ['Authorization' => 'Bearer '.$token],
         ]);
         $this->assertResponseStatusCodeSame(204);
 
@@ -371,11 +346,9 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_deleter2', 'ValidP4ssword', 'deleter2@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_deleter2', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Mimitoss', 48, 60, ['Insecte']);
 
         $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 6,
@@ -385,7 +358,6 @@ class ReviewTest extends ApiTestCase
 
         $reviewId = $created['id'];
         $client->request('DELETE', '/api/pokemons/'.$pokemon['id'].'/reviews/'.$reviewId, [
-            'headers' => ['Authorization' => 'Bearer '.$token],
         ]);
         $this->assertResponseStatusCodeSame(204);
 
@@ -398,11 +370,9 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_cascade_p', 'ValidP4ssword', 'cascadep@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_cascade_p', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Dracaufeu', 6, 150, ['Feu']);
 
         $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 10,
@@ -428,11 +398,9 @@ class ReviewTest extends ApiTestCase
         $client = static::createClient();
 
         $user   = $this->createUserAndReturnData($client, 'u_cascade_u', 'ValidP4ssword', 'cascadeu@example.com');
-        $token  = JwtHelper::obtainToken($client, 'u_cascade_u', 'ValidP4ssword');
         $pokemon = $this->createPokemonAndReturnData($client, 'Pikachu', 25, 100, ['Electrik']);
 
         $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
-            'headers' => ['Authorization' => 'Bearer '.$token],
             'json' => [
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 8,
