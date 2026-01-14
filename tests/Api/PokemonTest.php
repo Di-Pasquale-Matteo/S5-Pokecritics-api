@@ -1,12 +1,10 @@
 <?php
 namespace App\Tests\Api;
 
-use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
+use App\Tests\Util\AbstractApiTestCase;
 
-class PokemonTest extends ApiTestCase
+class PokemonTest extends AbstractApiTestCase
 {
-    protected static ?bool $alwaysBootKernel = true;
-
     private function getCollectionMembers(array $data): array
     {
         // normalize effect whether hydra is used or not

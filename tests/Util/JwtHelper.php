@@ -1,40 +1,26 @@
 <?php
+
 namespace App\Tests\Util;
 
-use ApiPlatform\Symfony\Bundle\Test\Client as ApiClient;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
-/**
- * Helper to obtain JWT tokens from the /api/auth endpoint using the ApiPlatform test client.
- */
-final class JwtHelper
+class JwtHelper
 {
-    /**
-     * Obtain a JWT token using the /api/auth endpoint
-     *
-     * @param ApiClient $client
-     * @param string    $login
-     * @param string    $plainPassword The user's plain password
-     *
-     * @return string The JWT token
-     */
-    public static function obtainToken(ApiClient $client, string $login, string $plainPassword): string
+    public static function extractJwtFromResponse(ResponseInterface $response): string
     {
-        $response = $client->request('POST', '/api/auth', [
-            'json' => [
-                'login'    => $login,
-                'password' => $plainPassword,
-            ],
-        ]);
+        $headers = $response->getHeaders(false);
 
-        if ($response->getStatusCode() !== 200) {
-            throw new \RuntimeException('Failed to obtain JWT token. Status code: '.$response->getStatusCode());
+        if (!isset($headers['set-cookie'])) {
+            throw new \RuntimeException('No Set-Cookie header found.');
         }
 
-        $data = $response->toArray(false);
-        if (!isset($data['token']) || !is_string($data['token'])) {
-            throw new \RuntimeException('JWT token not found in response payload.');
+        foreach ($headers['set-cookie'] as $cookie) {
+            if (str_starts_with($cookie, 'BEARER=')) {
+                // BEARER=xxx.yyy.zzz; Path=/; HttpOnly; ...
+                return explode(';', substr($cookie, 7))[0];
+            }
         }
 
-        return $data['token'];
+        throw new \RuntimeException('JWT token not found in cookies.');
     }
 }

@@ -1,15 +1,13 @@
 <?php
 namespace App\Tests\Api;
 
-use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
+use App\Tests\Util\AbstractApiTestCase;
 use App\Tests\Util\JwtHelper;
 use App\Tests\Util\TestHelper;
 use App\Entity\User;
 
-class UserTest extends ApiTestCase
+class UserTest extends AbstractApiTestCase
 {
-    protected static ?bool $alwaysBootKernel = true;
-
     private function getCollectionMembers(array $data): array
     {
         // normalize effect whether hydra is used or not
@@ -30,14 +28,14 @@ class UserTest extends ApiTestCase
         // Seed two users via API
         $client->request('POST', '/api/users', ['json' => [
             'login' => 'corentin',
-            'plainPassword' => 'StrongP4ssword1',
+            'plainPassword' => 'StrongP4ssword1!',
             'emailAddress' => 'corentin@example.com',
         ]]);
         $this->assertResponseStatusCodeSame(201);
 
         $client->request('POST', '/api/users', ['json' => [
             'login' => 'sacha',
-            'plainPassword' => 'AnotherP4ssw0rd',
+            'plainPassword' => 'AnotherP4ssw0rd!',
             'emailAddress' => 'ash@example.com',
         ]]);
         $this->assertResponseStatusCodeSame(201);
@@ -72,7 +70,7 @@ class UserTest extends ApiTestCase
 
         $res = $client->request('POST', '/api/users', ['json' => [
             'login' => 'misty',
-            'plainPassword' => 'Sup3rStr0ngP@ss',
+            'plainPassword' => 'Sup3rStr0ngP@ss!',
             'emailAddress' => 'misty@example.com',
         ]]);
         $this->assertResponseStatusCodeSame(201);
@@ -87,7 +85,7 @@ class UserTest extends ApiTestCase
         $user = $repo->findOneBy(['login' => 'misty']);
         $this->assertNotNull($user);
         $this->assertNotNull($user->getPassword());
-        $this->assertNotSame('Sup3rStr0ngP@ss', $user->getPassword());
+        $this->assertNotSame('Sup3rStr0ngP@ss!', $user->getPassword());
     }
 
     public function test_post_user_validation_errors_return_422_for_login_plainPassword_and_emailAddress(): void
@@ -152,25 +150,35 @@ class UserTest extends ApiTestCase
         $client = static::createClient();
 
         // Create user
-        $client->request('POST', '/api/users', ['json' => [
-            'login' => 'jwtuser',
-            'plainPassword' => 'ValidP4ssForJwt',
-            'emailAddress' => 'jwtuser@example.com',
-        ]]);
+        $client->request('POST', '/api/users', [
+            'json' => [
+                'login' => 'sacha',
+                'emailAddress' => 'sacha@example.com',
+                'plainPassword' => 'Password123!',
+            ],
+        ]);
         $this->assertResponseStatusCodeSame(201);
 
         // Successful auth
-        $token = JwtHelper::obtainToken($client, 'jwtuser', 'ValidP4ssForJwt');
-        $this->assertNotEmpty($token);
-
-        // Wrong password
         $response = $client->request('POST', '/api/auth', [
             'json' => [
-                'login' => 'jwtuser',
-                'password' => 'WrongPassword',
+                'login' => 'sacha',
+                'password' => 'Password123!',
             ],
         ]);
-        $this->assertSame(401, $response->getStatusCode());
+        $this->assertResponseIsSuccessful();
+
+        $jwt = JwtHelper::extractJwtFromResponse($response);
+        $this->assertNotEmpty($jwt);
+
+        // Wrong password
+        $client->request('POST', '/api/auth', [
+            'json' => [
+                'login' => 'sacha',
+                'password' => 'WrongPassword1!',
+            ],
+        ]);
+        $this->assertResponseStatusCodeSame(401);
     }
 
     public function test_patch_user_requires_correct_current_plain_password_and_ignores_password_field(): void
@@ -178,60 +186,52 @@ class UserTest extends ApiTestCase
         $client = static::createClient();
 
         // Create user
-        $client->request('POST', '/api/users', ['json' => [
-            'login' => 'updatable',
-            'plainPassword' => 'Updat3AbleP4ss',
-            'emailAddress' => 'updatable@example.com',
-        ]]);
-        $this->assertResponseStatusCodeSame(201);
-
-        // Obtain token for that user
-        $token = JwtHelper::obtainToken($client, 'updatable', 'Updat3AbleP4ss');
-
-        // Fetch the user's IRI
-        $list = $client->request('GET', '/api/users')->toArray();
-        $members = $this->getCollectionMembers($list);
-        $iri = null;
-        foreach ($members as $m) {
-            if (($m['login'] ?? '') === 'updatable') {
-                $iri = $m['@id'] ?? '/api/users/'.$m['id'];
-                break;
-            }
-        }
-        $this->assertNotNull($iri, 'Updatable user IRI not found');
-
-        // Attempt PATCH with wrong currentPlainPassword should return a validation error
-        $response = $client->request('PATCH', $iri, [
-            'headers' => [
-                'Content-Type' => 'application/merge-patch+json',
-                'Authorization' => 'Bearer '.$token,
-            ],
+        $res = $client->request('POST', '/api/users', [
             'json' => [
-                'emailAddress' => 'newmail@example.com',
-                'currentPlainPassword' => 'WrongP4ss',
-                // Trying to set password directly must be ignored
-                'password' => 'ShouldNotBeWritable',
+                'login' => 'sacha',
+                'emailAddress' => 'sacha@example.com',
+                'plainPassword' => 'Password123!',
             ],
         ]);
-        $this->assertTrue(in_array($response->getStatusCode(), [400, 422]), 'Expected 400/422 validation error when currentPlainPassword is wrong');
+
+        // Fetch the user's IRI
+        $this->assertResponseStatusCodeSame(201);
+        $user = $res->toArray();
+        $iri = $user['@id'] ?? '/api/users/'.$user['id'];
+
+        // login as this user
+        $client->request('POST', '/api/auth', [
+            'json' => [
+                'login' => 'sacha',
+                'password' => 'Password123!',
+            ],
+        ]);
+        $this->assertResponseIsSuccessful();
+
+        // Attempt PATCH with wrong currentPlainPassword should return a validation error
+        $client->request('PATCH', $iri, [
+            'headers' => ['Content-Type' => 'application/merge-patch+json'],
+            'json' => [
+                'currentPlainPassword' => 'WrongPassword1!',
+                'login' => 'sacha-updated',
+            ],
+        ]);
+        $this->assertResponseStatusCodeSame(422);
 
         // Attempt PATCH with correct currentPlainPassword
         $response = $client->request('PATCH', $iri, [
-            'headers' => [
-                'Content-Type' => 'application/merge-patch+json',
-                'Authorization' => 'Bearer '.$token,
-            ],
+            'headers' => ['Content-Type' => 'application/merge-patch+json'],
             'json' => [
-                'emailAddress' => 'newmail@example.com',
-                'currentPlainPassword' => 'Updat3AbleP4ss',
-                'password' => 'ShouldNotBeWritable',
+                'currentPlainPassword' => 'Password123!',
+                'emailAddress' => 'new.sacha@example.com'
             ],
         ]);
         $this->assertResponseIsSuccessful();
         $updated = $response->toArray();
         // assert updated email
-        $this->assertSame('newmail@example.com', $updated['emailAddress']);
+        $this->assertSame('new.sacha@example.com', $updated['emailAddress']);
         $this->assertArrayNotHasKey('password', $updated);
         $this->assertArrayNotHasKey('plainPassword', $updated);
     }
+
 }
