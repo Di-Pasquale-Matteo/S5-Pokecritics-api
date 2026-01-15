@@ -10,6 +10,7 @@ class ReviewVoter extends Voter
 {
     //On fait la liste des permissions gérées par le Voter.
     public const DELETE = 'REVIEW_DELETE';
+    public const POST = 'REVIEW_POST';
 
 
     public function __construct(Security $security)
@@ -40,6 +41,8 @@ class ReviewVoter extends Voter
         $user = $token->getUser();
 
         switch ($attribute) {
+            case self::POST:
+                return ($user!=null && $subject->getSubject()->isValidated());
             case self::DELETE:
                 return ($user!=null && $subject->getReviewer() == $user)||$this->security->isGranted('ROLE_ADMIN');
         }

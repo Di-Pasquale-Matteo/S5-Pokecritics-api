@@ -43,8 +43,8 @@ class UserVoter extends Voter
             case self::EDIT:
                 return ($user!=null && $subject==$user);
             case self::DELETE:
-                return ($user!=null && ($subject==$user||($this->security->isGranted('ROLE_ADMIN')
-                        && !$this->security->isGranted('ROLE_ADMIN', $user))));
+                return ($user!=null && ($subject==$user||($this->security->isGranted('ROLE_ADMIN',$user)
+                        && !$this->security->isGranted('ROLE_ADMIN', $subject))));
         }
 
         return false;
