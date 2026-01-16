@@ -40,9 +40,8 @@ class PokemonVoter extends Voter
         $user = $token->getUser();
 
         switch ($attribute) {
-            case self::EDIT:
-                return ($user!=null && $this->security->isGranted('ROLE_ADMIN',$user));
             case self::DELETE:
+            case self::EDIT:
                 return ($user!=null && $this->security->isGranted('ROLE_ADMIN'));
         }
 

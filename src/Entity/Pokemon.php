@@ -26,17 +26,17 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(),
         new Post(
             denormalizationContext: ["groups" => ['pokemon:write']],
+            security: "is_granted('ROLE_USER')",
             validationContext: ["groups" => ["Default", "pokemon:write"]],
             processor: PokemonProcessor::class,
-            security: "is_granted('ROLE_USER')",
         ),
         new Patch(
             denormalizationContext: ["groups" => ['pokemon:update']],
+            security: "is_granted('POKEMON_EDIT',object)",
             validationContext: ["groups" => ["Default", "pokemon:update"]],
-            processor: PokemonProcessor::class,
-            security: "is_granted('POKEMON_EDIT')"
+            processor: PokemonProcessor::class
         ),
-        new Delete(security: "is_granted('POKEMON_DELETE')")
+        new Delete(security: "is_granted('POKEMON_DELETE',object)")
     ],
     normalizationContext: ["groups" => ['pokemon:read']],
 )]
@@ -96,8 +96,7 @@ class Pokemon
 
 
     #[ORM\Column(type: Types::BOOLEAN)]
-    #[Groups(['pokemon:read'])]
-    #[ApiProperty(writable: false)]
+    #[Groups(['pokemon:read','pokemon:update'])]
     private bool $validated = false;
 
     public function __construct()

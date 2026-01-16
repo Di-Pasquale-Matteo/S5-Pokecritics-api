@@ -11,6 +11,7 @@ class ReviewVoter extends Voter
     //On fait la liste des permissions gérées par le Voter.
     public const DELETE = 'REVIEW_DELETE';
     public const POST = 'REVIEW_POST';
+    public  const EDIT = 'REVIEW_EDIT';
 
 
     public function __construct(Security $security)
@@ -25,7 +26,11 @@ class ReviewVoter extends Voter
     */
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return in_array($attribute, [self::DELETE])
+        if ($attribute === self::POST) {
+            return true;
+        }
+
+        return in_array($attribute, [self::DELETE, self::EDIT])
             && $subject instanceof Review;
     }
 
@@ -42,9 +47,13 @@ class ReviewVoter extends Voter
 
         switch ($attribute) {
             case self::POST:
-                return ($user!=null && $subject->getSubject()->isValidated());
+                return ($user!=null);
             case self::DELETE:
                 return ($user!=null && $subject->getReviewer() == $user)||$this->security->isGranted('ROLE_ADMIN');
+
+            case self::EDIT:
+                return ($user!=null && $subject->getReviewer() == $user);
+
         }
 
         return false;
