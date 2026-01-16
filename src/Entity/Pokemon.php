@@ -19,6 +19,7 @@ use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PokemonRepository::class)]
+#[ORM\Table(uniqueConstraints: [new ORM\UniqueConstraint(columns: ["officialPokemonId"])])]
 #[ApiResource(
     shortName: 'Pokemons',
     operations: [
@@ -55,7 +56,7 @@ class Pokemon
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?string $name = null;
 
-    #[ORM\Column(type: Types::INTEGER)]
+    #[ORM\Column(type: Types::INTEGER, unique: true)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\GreaterThan(value:0, groups: ['pokemon:write', 'pokemon:update'])]
