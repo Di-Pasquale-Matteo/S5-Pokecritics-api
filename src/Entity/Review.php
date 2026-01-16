@@ -10,7 +10,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\ReviewRepository;
-use App\State\ReviewPostProcessor;
+use App\State\ReviewProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -18,13 +18,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
+#[ORM\Table(uniqueConstraints: [new ORM\UniqueConstraint(columns: ["reviewer_id", "subject_id"])])]
 #[UniqueEntity(fields: ['reviewer', 'subject'], message: "User cannot leave more than one review for a pokemon")]
 #[ApiResource(
     uriTemplate: '/users/{idUser}/reviews',
     operations: [
-        new Post(
-            processor: ReviewPostProcessor::class
-        ),
+        new Post(security: "is_granted('REVIEW_POST',object)",processor: ReviewProcessor::class),
         new GetCollection(),
     ],
     uriVariables: [
@@ -43,9 +42,11 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(),
         new Patch(
             denormalizationContext: ["groups" => ['review:pokemon:update']],
-            validationContext: ["groups" => ["Default", "review:pokemon:update"]]
+            security: "is_granted('REVIEW_EDIT',object)",
+            validationContext: ["groups" => ["Default", "review:pokemon:update"]],
+            processor: ReviewProcessor::class
         ),
-        new Delete(),
+        new Delete(security: "is_granted('REVIEW_DELETE',object)"),
     ],
     uriVariables: [
         'idUser' => new Link(
@@ -75,7 +76,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     uriTemplate: '/pokemons/{idPokemon}/reviews/{idReview}',
     operations: [
         new Get(),
-        new Delete(),
+        new Delete(security: "is_granted('REVIEW_DELETE',object)"),
     ],
     uriVariables: [
         'idPokemon' => new Link(

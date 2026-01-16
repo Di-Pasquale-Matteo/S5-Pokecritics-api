@@ -19,6 +19,7 @@ use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PokemonRepository::class)]
+#[ORM\Table(uniqueConstraints: [new ORM\UniqueConstraint(columns: ["officialPokemonId"])])]
 #[ApiResource(
     shortName: 'Pokemons',
     operations: [
@@ -26,15 +27,17 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(),
         new Post(
             denormalizationContext: ["groups" => ['pokemon:write']],
+            security: "is_granted('ROLE_USER')",
             validationContext: ["groups" => ["Default", "pokemon:write"]],
-            processor: PokemonProcessor::class
+            processor: PokemonProcessor::class,
         ),
         new Patch(
             denormalizationContext: ["groups" => ['pokemon:update']],
+            security: "is_granted('POKEMON_EDIT',object)",
             validationContext: ["groups" => ["Default", "pokemon:update"]],
             processor: PokemonProcessor::class
         ),
-        new Delete()
+        new Delete(security: "is_granted('POKEMON_DELETE',object)")
     ],
     normalizationContext: ["groups" => ['pokemon:read']],
 )]
@@ -53,7 +56,7 @@ class Pokemon
     #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
     private ?string $name = null;
 
-    #[ORM\Column(type: Types::INTEGER)]
+    #[ORM\Column(type: Types::INTEGER, unique: true)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\GreaterThan(value:0, groups: ['pokemon:write', 'pokemon:update'])]
@@ -91,6 +94,11 @@ class Pokemon
      */
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'subject', cascade: ['persist'], orphanRemoval: true)]
     private Collection $reviews;
+
+
+    #[ORM\Column(type: Types::BOOLEAN)]
+    #[Groups(['pokemon:read','pokemon:update'])]
+    private bool $validated = false;
 
     public function __construct()
     {
@@ -187,4 +195,16 @@ class Pokemon
 
         return $this;
     }
+
+    public function isValidated(): bool
+    {
+        return $this->validated;
+    }
+
+    public function setValidated(bool $validated): self
+    {
+        $this->validated = $validated;
+        return $this;
+    }
+
 }

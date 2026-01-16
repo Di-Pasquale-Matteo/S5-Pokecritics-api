@@ -11,9 +11,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Symfony\Component\Yaml\Exception\RuntimeException;
 
-class ReviewPostProcessor implements ProcessorInterface
+class ReviewProcessor implements ProcessorInterface
 {
     public function __construct(
         #[Autowire(service: 'api_platform.doctrine.orm.state.persist_processor')]
@@ -25,6 +24,8 @@ class ReviewPostProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
+
+
         if (isset($uriVariables['idUser'])) {
             $user = $this->em->getRepository(User::class)->find($uriVariables['idUser']);
             if (!$user) {
@@ -33,15 +34,31 @@ class ReviewPostProcessor implements ProcessorInterface
             $data->setReviewer($user);
         }
 
-        $existing = $this->em->getRepository(Review::class)->findOneBy([
-            'reviewer' => $data->getReviewer(),
-            'subject'  => $data->getSubject(),
-        ]);
+        $toProcess=$data;
+        if ($operation->getMethod() === 'POST') {
+            $review = new Review();
 
-        if ($existing !== null) {
-            throw new UnprocessableEntityHttpException(
-                'User cannot leave more than one review for this Pokémon.'
-            );
+            $review->setReviewer($data->getReviewer());
+            $review->setSubject($data->getSubject());
+            $review->setScore($data->getScore());
+            $review->setMessage($data->getMessage());
+
+            $existing = $this->em->getRepository(Review::class)->findby([
+                'reviewer' => $review->getReviewer(),
+                'subject' => $review->getSubject(),
+            ]);
+
+            if ($existing !== null) {
+                throw new UnprocessableEntityHttpException(
+                    'User cannot leave more than one review for this Pokémon.'
+                );
+            }
+            if (!$review->getSubject()->isValidated()) {
+                throw new UnprocessableEntityHttpException(
+                    'This Pokemon have not been validated yet.'
+                );
+            }
+            $toProcess=$review;
         }
 
 
@@ -54,6 +71,6 @@ class ReviewPostProcessor implements ProcessorInterface
             throw new BadRequestHttpException(implode("\n", $messages));
         }
 
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        return $this->persistProcessor->process($toProcess, $operation, $uriVariables, $context);
     }
 }
