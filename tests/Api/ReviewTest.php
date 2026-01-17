@@ -59,8 +59,9 @@ class ReviewTest extends AbstractApiTestCase
         $pokemon = $this->createPokemonAndReturnData($client, 'Salameche', 4, 80, ['Feu']);
 
         // Create one review under user subresource
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'],
                 'subject' => $pokemon['@id'],
                 'score'   => 7,
                 'message' => 'Good pokemon',
@@ -92,8 +93,9 @@ class ReviewTest extends AbstractApiTestCase
         $pokemon = $this->createPokemonAndReturnData($client, 'Carapuce', 7, 75, ['Eau']);
 
         // Create a review under user subresource
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 8,
                 'message' => 'Solid water type',
@@ -127,8 +129,9 @@ class ReviewTest extends AbstractApiTestCase
         $pokemon = $this->createPokemonAndReturnData($client, 'Bulbizarre', 1, 120, ['Plante']);
 
         // POST review under /users/{idUser}/reviews with subject IRI
-        $response = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $response = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 9,
                 'message' => 'Excellent starter',
@@ -151,11 +154,13 @@ class ReviewTest extends AbstractApiTestCase
         $user   = $this->createUserAndReturnData($client, 'u_validator', 'ValidP4ssword', 'validator@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Rondoudou', 39, 90, ['Fée']);
 
+        $reviewerIri = $user['@id'] ?? '/api/users/'.$user['id'];
         $subjectIri = $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'];
 
         // Score below range
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $reviewerIri,
                 'subject' => $subjectIri,
                 'score'   => -1,
                 'message' => 'Too low score',
@@ -164,8 +169,9 @@ class ReviewTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(422);
 
         // Score above range
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $reviewerIri,
                 'subject' => $subjectIri,
                 'score'   => 11,
                 'message' => 'Too high score',
@@ -174,8 +180,9 @@ class ReviewTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(422);
 
         // Message too short
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $reviewerIri,
                 'subject' => $subjectIri,
                 'score'   => 5,
                 'message' => 'bad',
@@ -184,8 +191,9 @@ class ReviewTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(422);
 
         // Missing subject
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $reviewerIri,
                 'score'   => 5,
                 'message' => 'Missing subject should fail',
             ],
@@ -199,11 +207,13 @@ class ReviewTest extends AbstractApiTestCase
 
         $user   = $this->createUserAndReturnData($client, 'u_unique', 'ValidP4ssword', 'unique@example.com');
         $pokemon   = $this->createPokemonAndReturnData($client, 'Evoli', 133, 95, ['Normal']);
+        $reviewerIri = $user['@id'] ?? '/api/users/'.$user['id'];
         $subjectIri = $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'];
 
         // First review OK
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $reviewerIri,
                 'subject' => $subjectIri,
                 'score'   => 6,
                 'message' => 'First review',
@@ -212,8 +222,9 @@ class ReviewTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(201);
 
         // Second review for same (reviewer, subject) must fail
-        $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $reviewerIri,
                 'subject' => $subjectIri,
                 'score'   => 7,
                 'message' => 'Duplicate review',
@@ -233,15 +244,16 @@ class ReviewTest extends AbstractApiTestCase
         $other = $this->createPokemonAndReturnData($client, 'Carapuce', 7, 75, ['Eau']);
 
         // Create review
-        $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $created = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 8,
                 'message' => 'Initial message',
             ],
         ])->toArray();
 
-        $reviewIri = $created['@id'] ?? '/api/users/'.$user['id'].'/reviews/'.$created['id'];
+        $reviewIri = $created['@id'] ?? '/api/reviews/'.$created['id'];
 
         // Update score and message (valid update)
         $response = $client->request('PATCH', $reviewIri, [
@@ -287,15 +299,16 @@ class ReviewTest extends AbstractApiTestCase
         $user   = $this->createUserAndReturnData($client, 'u_editor2', 'ValidP4ssword', 'editor2@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Psykokwak', 54, 70, ['Eau']);
 
-        $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $created = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 5,
                 'message' => 'Valid message',
             ],
         ])->toArray();
 
-        $reviewIri = $created['@id'] ?? '/api/users/'.$user['id'].'/reviews/'.$created['id'];
+        $reviewIri = $created['@id'] ?? '/api/reviews/'.$created['id'];
 
         // Score below range
         $client->request('PATCH', $reviewIri, [
@@ -323,15 +336,16 @@ class ReviewTest extends AbstractApiTestCase
         $user   = $this->createUserAndReturnData($client, 'u_deleter', 'ValidP4ssword', 'deleter@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Onix', 95, 120, ['Roche']);
 
-        $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $created = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 6,
                 'message' => 'To be deleted',
             ],
         ])->toArray();
 
-        $reviewIri = $created['@id'] ?? '/api/users/'.$user['id'].'/reviews/'.$created['id'];
+        $reviewIri = $created['@id'] ?? '/api/reviews/'.$created['id'];
 
         $client->request('DELETE', $reviewIri, [
         ]);
@@ -348,8 +362,9 @@ class ReviewTest extends AbstractApiTestCase
         $user   = $this->createUserAndReturnData($client, 'u_deleter2', 'ValidP4ssword', 'deleter2@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Mimitoss', 48, 60, ['Insecte']);
 
-        $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $created = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 6,
                 'message' => 'Delete via pokemon',
@@ -357,11 +372,11 @@ class ReviewTest extends AbstractApiTestCase
         ])->toArray();
 
         $reviewId = $created['id'];
-        $client->request('DELETE', '/api/pokemons/'.$pokemon['id'].'/reviews/'.$reviewId, [
+        $client->request('DELETE', '/api/reviews/'.$reviewId, [
         ]);
         $this->assertResponseStatusCodeSame(204);
 
-        $client->request('GET', '/api/pokemons/'.$pokemon['id'].'/reviews/'.$reviewId);
+        $client->request('GET', '/api/reviews/'.$reviewId);
         $this->assertResponseStatusCodeSame(404);
     }
 
@@ -372,8 +387,9 @@ class ReviewTest extends AbstractApiTestCase
         $user   = $this->createUserAndReturnData($client, 'u_cascade_p', 'ValidP4ssword', 'cascadep@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Dracaufeu', 6, 150, ['Feu']);
 
-        $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $created = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 10,
                 'message' => 'Great',
@@ -386,11 +402,9 @@ class ReviewTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(204);
 
         // Review should be gone in both subresources
-        $client->request('GET', '/api/users/'.$user['id'].'/reviews/'.$reviewId);
+        $client->request('GET', '/api/reviews/'.$reviewId);
         $this->assertResponseStatusCodeSame(404);
 
-        $client->request('GET', '/api/pokemons/'.$pokemon['id'].'/reviews/'.$reviewId);
-        $this->assertResponseStatusCodeSame(404);
     }
 
     public function test_cascade_delete_on_user_removes_associated_reviews(): void
@@ -400,8 +414,9 @@ class ReviewTest extends AbstractApiTestCase
         $user   = $this->createUserAndReturnData($client, 'u_cascade_u', 'ValidP4ssword', 'cascadeu@example.com');
         $pokemon = $this->createPokemonAndReturnData($client, 'Pikachu', 25, 100, ['Electrik']);
 
-        $created = $client->request('POST', '/api/users/'.$user['id'].'/reviews', [
+        $created = $client->request('POST', '/api/reviews', [
             'json' => [
+                'reviewer' => $user['@id'] ?? '/api/users/'.$user['id'],
                 'subject' => $pokemon['@id'] ?? '/api/pokemons/'.$pokemon['id'],
                 'score'   => 8,
                 'message' => 'Will be deleted with user',
@@ -414,10 +429,8 @@ class ReviewTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(204);
 
         // Review should be gone in both subresources
-        $client->request('GET', '/api/users/'.$user['id'].'/reviews/'.$reviewId);
+        $client->request('GET', '/api/reviews/'.$reviewId);
         $this->assertResponseStatusCodeSame(404);
 
-        $client->request('GET', '/api/pokemons/'.$pokemon['id'].'/reviews/'.$reviewId);
-        $this->assertResponseStatusCodeSame(404);
     }
 }
