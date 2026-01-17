@@ -46,21 +46,21 @@ class Pokemon
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['pokemon:read', 'review:pokemon:read'])]
+    #[Groups(['pokemon:read', 'review:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\Length(min: 3, max: 255, minMessage: 'The name can\'t be shorter than 3 characters', maxMessage: "The name can\'t be longer than 255 characters", groups: ['pokemon:write', 'pokemon:update'])]
-    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
+    #[Groups(['pokemon:read', 'review:read', 'pokemon:write', 'pokemon:update'])]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::INTEGER, unique: true)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\GreaterThan(value:0, groups: ['pokemon:write', 'pokemon:update'])]
-    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
+    #[Groups(['pokemon:read', 'review:read', 'pokemon:write', 'pokemon:update'])]
     private ?int $officialPokemonId = null;
 
     /**
@@ -68,14 +68,14 @@ class Pokemon
      */
     #[ORM\Column]
     #[ApiProperty(writable: false)]
-    #[Groups(['pokemon:read', 'review:pokemon:read'])]
+    #[Groups(['pokemon:read', 'review:read'])]
     private ?string $imageUrl = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     #[Assert\NotBlank(groups: ['pokemon:write'])]
     #[Assert\NotNull(groups: ['pokemon:write'])]
     #[Assert\GreaterThan(value:0, groups: ['pokemon:write', 'pokemon:update'])]
-    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
+    #[Groups(['pokemon:read', 'review:read', 'pokemon:write', 'pokemon:update'])]
     private ?int $hp = null;
 
     #[ORM\Column(type: Types::JSON)]
@@ -86,7 +86,7 @@ class Pokemon
         multiple: true,
         groups: ['pokemon:write', 'pokemon:update']
     )]
-    #[Groups(['pokemon:read', 'review:pokemon:read', 'pokemon:write', 'pokemon:update'])]
+    #[Groups(['pokemon:read', 'review:read', 'pokemon:write', 'pokemon:update'])]
     private array $types = [];
 
     /**
