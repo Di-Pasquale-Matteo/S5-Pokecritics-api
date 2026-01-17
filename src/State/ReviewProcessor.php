@@ -43,7 +43,7 @@ class ReviewProcessor implements ProcessorInterface
             $review->setScore($data->getScore());
             $review->setMessage($data->getMessage());
 
-            $existing = $this->em->getRepository(Review::class)->findby([
+            $existing = $this->em->getRepository(Review::class)->findOneBy([
                 'reviewer' => $review->getReviewer(),
                 'subject' => $review->getSubject(),
             ]);
