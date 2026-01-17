@@ -7,6 +7,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Review;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -19,20 +20,13 @@ class ReviewProcessor implements ProcessorInterface
         private readonly ProcessorInterface $persistProcessor,
         private readonly EntityManagerInterface $em,
         private readonly ValidatorInterface $validator, // injecter le validator
+        private readonly Security $security,
     )
     {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
-
-
-        if (isset($uriVariables['idUser'])) {
-            $user = $this->em->getRepository(User::class)->find($uriVariables['idUser']);
-            if (!$user) {
-                throw new \RuntimeException('User not found');
-            }
-            $data->setReviewer($user);
-        }
+        $data->setReviewer($this->security->getUser());
 
         $toProcess=$data;
         if ($operation->getMethod() === 'POST') {
