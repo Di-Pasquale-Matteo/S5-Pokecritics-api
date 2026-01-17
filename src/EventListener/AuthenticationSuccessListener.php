@@ -27,7 +27,8 @@ class AuthenticationSuccessListener
         //Insertion de données de l'utilisateur ici
         $data['id'] = $user->getId();
         $data['login'] = $user->getLogin();
-        $data['$emailAddress'] = $user->getEmailAddress();
+        $data['emailAddress'] = $user->getEmailAddress();
+        $data['roles'] = $user->getRoles();
 
         //Récupération des données contenues de le JWT
         //On décode le jwt qui est déjà encodé, à ce stade, afin de récupérer les informations qui nous intéressent.

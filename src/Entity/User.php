@@ -52,7 +52,7 @@ use Doctrine\Common\Collections\Collection;
         ),
         new Delete(security: "is_granted('USER_DELETE', object)")
     ],
-    normalizationContext: ["groups" => ['user:read', 'review:pokemon:read']],
+    normalizationContext: ["groups" => ['user:read', 'review:read']],
 
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -60,14 +60,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['user:read', 'review:user:read'])]
+    #[Groups(['user:read', 'review:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank (groups: ["user:create"])]
     #[Assert\NotNull (groups: ["user:create"])]
     #[Assert\Length(min: 4, max: 20, minMessage: 'The login needs to be at least 4 characters long!', maxMessage: 'The login can\'t be longer than 20 characters!')]
-    #[Groups(['user:read', 'user:create', 'review:user:read'])]
+    #[Groups(['user:read', 'user:create', 'review:read'])]
     private ?string $login = null;
 
     /**
@@ -103,7 +103,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\NotBlank (groups: ["user:create"])]
     #[Assert\NotNull (groups: ["user:create"])]
     #[Assert\Email(message: 'This emailAddress is invalid')]
-    #[Groups(['user:read','user:create', 'user:update', 'review:user:read'])]
+    #[Groups(['user:read','user:create', 'user:update', 'review:read'])]
     private ?string $emailAddress = null;
 
     /**
