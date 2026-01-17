@@ -100,6 +100,9 @@ class Pokemon
     #[Groups(['pokemon:read','pokemon:update'])]
     private bool $validated = false;
 
+
+
+
     public function __construct()
     {
         $this->reviews = new ArrayCollection();
@@ -205,6 +208,27 @@ class Pokemon
     {
         $this->validated = $validated;
         return $this;
+    }
+
+    #[Groups(['pokemon:read'])]
+    public function getReviewCount(): int
+    {
+        return $this->reviews->count();
+    }
+
+    #[Groups(['pokemon:read'])]
+    public function getAverageScore(): ?float
+    {
+        if ($this->reviews->isEmpty()) {
+            return null;
+        }
+
+        $total = 0;
+        foreach ($this->reviews as $review) {
+            $total += $review->getScore();
+        }
+
+        return round($total / $this->reviews->count(), 1);
     }
 
 }
