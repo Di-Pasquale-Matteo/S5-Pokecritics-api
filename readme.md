@@ -19,6 +19,7 @@ Un système de validation est mis en place afin que seuls les Pokémon approuvé
   - [User](#user)
   - [Pokemon](#pokemon)
   - [Review](#review)
+  - [Favorite](#Favorite)
 - [Tests](#tests)
 
 ---
@@ -70,6 +71,9 @@ Ce script crée :
 - 3 utilisateurs :
     - deux utilisateurs standards
     - un administrateur
+- 3 reviews :
+    - deux sur Pikachu
+    - une sur Bulbizarre
 
 L'administrateur a comme Pokemon favoris Pikachu et Salamèche.
 
