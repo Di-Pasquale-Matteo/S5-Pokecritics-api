@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\ReviewRepository;
+use App\State\FavoriteReviewProvider;
 use App\State\ReviewByMeAndPokemonProvider;
 use App\State\ReviewProcessor;
 use Doctrine\DBAL\Types\Types;
@@ -88,6 +89,15 @@ use Symfony\Component\Validator\Constraints as Assert;
         )
     ],
     normalizationContext: ["groups" => ['review:read']],
+)]
+#[ApiResource(
+    uriTemplate: '/me/favorites/reviews',
+    operations: [
+        new GetCollection(
+            provider: FavoriteReviewProvider::class,
+        )
+    ],
+    normalizationContext: ['groups' => ['review:read']]
 )]
 class Review
 {
