@@ -112,9 +112,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'reviewer', cascade: ['persist'], orphanRemoval: true)]
     private Collection $reviews;
 
+    /**
+     * @var Collection<int, Favorite>
+     */
+    #[ORM\OneToMany(targetEntity: Favorite::class, mappedBy: 'user', orphanRemoval: true)]
+    private Collection $favorites;
+
     public function __construct()
     {
         $this->reviews = new ArrayCollection();
+        $this->favorites = new ArrayCollection();
     }
 
 
@@ -252,6 +259,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         if ($this->reviews->removeElement($review) && $review->getReviewer() === $this) {
             $review->setReviewer(null);
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Pokemon>
+     */
+    public function getFavorites(): Collection
+    {
+        return $this->favorites;
+    }
+
+    public function addFavorite(Pokemon $favorite): static
+    {
+        if (!$this->favorites->contains($favorite)) {
+            $this->favorites->add($favorite);
+        }
+
+        return $this;
+    }
+
+    public function removeFavorite(Pokemon $favorite): static
+    {
+        $this->favorites->removeElement($favorite);
 
         return $this;
     }
