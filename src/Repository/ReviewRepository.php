@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\Entity\Favorite;
 use App\Entity\Review;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,4 +42,17 @@ class ReviewRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+    public function findLatestReviewsFromFavorites(User $user, int $limit = 10): array
+    {
+        return $this->createQueryBuilder('r')
+            ->innerJoin('r.subject', 'p')
+            ->innerJoin(Favorite::class, 'f', 'WITH', 'f.pokemon = p')
+            ->where('f.user = :user')
+            ->andWhere('p.validated = true')
+            ->setParameter('user', $user)
+            ->orderBy('r.publicationDate', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }
