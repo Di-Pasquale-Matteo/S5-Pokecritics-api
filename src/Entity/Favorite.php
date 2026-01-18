@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use App\Repository\FavoriteRepository;
+use App\State\FavoritePokemonProvider;
 use App\State\FavoriteProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -51,6 +52,21 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     normalizationContext: ["groups" => ["favorite:read"]],
 )]
+#[ApiResource(
+    uriTemplate: '/users/{idUser}/favorites-pokemon',
+    operations: [
+        new GetCollection(
+            provider: FavoritePokemonProvider::class,
+        ),
+    ],
+    uriVariables: [
+        'idUser' => new Link(
+            toProperty: 'user',
+            fromClass: User::class,
+        )
+    ],
+    normalizationContext: ["groups" => ["pokemon:read"]],
+)]
 class Favorite
 {
     #[ORM\Id]
@@ -70,7 +86,7 @@ class Favorite
     #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
     #[Assert\NotBlank(groups: ['favorite:write'])]
     #[Assert\NotNull(groups: ['favorite:write'])]
-    #[Groups(['favorite:read', 'favorite:write'])]
+    #[Groups(['favorite:read', 'favorite:write', 'pokemon:read'])]
     private ?Pokemon $pokemon = null;
 
     public function getId(): ?int
