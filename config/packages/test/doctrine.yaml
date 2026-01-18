@@ -1,0 +1,17 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        driver: 'pdo_sqlite'
+        dbname_suffix: ~
+        logging: false
+        profiling: false
+
+    orm:
+        auto_generate_proxy_classes: true
+        mappings:
+            App:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: App\Entity
+                alias: App
