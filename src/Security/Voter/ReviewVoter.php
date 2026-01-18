@@ -11,6 +11,7 @@ class ReviewVoter extends Voter
     //On fait la liste des permissions gérées par le Voter.
     public const DELETE = 'REVIEW_DELETE';
     public const POST = 'REVIEW_POST';
+    public const ME = 'REVIEW_ME';
     public  const EDIT = 'REVIEW_EDIT';
 
 
@@ -26,7 +27,7 @@ class ReviewVoter extends Voter
     */
     protected function supports(string $attribute, mixed $subject): bool
     {
-        if ($attribute === self::POST) {
+        if ($attribute === self::POST || $attribute === self::ME ) {
             return true;
         }
 
@@ -46,6 +47,7 @@ class ReviewVoter extends Voter
         $user = $token->getUser();
 
         switch ($attribute) {
+            case self::ME:
             case self::POST:
                 return ($user!=null);
             case self::DELETE:

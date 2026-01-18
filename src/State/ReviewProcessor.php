@@ -5,7 +5,6 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Review;
-use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -56,7 +55,7 @@ class ReviewProcessor implements ProcessorInterface
         }
 
 
-        $errors = $this->validator->validate($data, null, ['Default', 'review:pokemon:write']);
+        $errors = $this->validator->validate($toProcess, null, ['Default', 'review:write']);
         if (count($errors) > 0) {
             $messages = [];
             foreach ($errors as $error) {
