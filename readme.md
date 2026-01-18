@@ -102,6 +102,7 @@ Chaque Pokémon possède :
 Les reviews des utilisateurs sont composées de :
 - une note comprise entre 1 et 5
 - un message expliquant la note attribuée
+- une date de publication attribuée automatiquement
 
 ---
 
@@ -278,7 +279,7 @@ Autorisation :
 
 ### GET /api/users/{idUser}/reviews
 
-Récupère toutes les reviews laissées par un utilisateur.
+Récupère toutes les reviews laissées par un utilisateur trié de la plus récente à la plus ancienne.
 
 Autorisation :
 - Aucune (accès public)
@@ -287,7 +288,7 @@ Autorisation :
 
 ### GET /api/pokemons/{idPokemon}/reviews
 
-Récupère toutes les reviews associées à un Pokémon.
+Récupère toutes les reviews associées à un Pokémon trié de la plus récente à la plus ancienne.
 
 Autorisation :
 - Aucune (accès public)
