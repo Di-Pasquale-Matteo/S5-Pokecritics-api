@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use App\Repository\FavoriteRepository;
+use App\State\FavoriteByMeAndPokemonProvider;
 use App\State\FavoritePokemonProvider;
 use App\State\FavoriteProcessor;
 use Doctrine\ORM\Mapping as ORM;
@@ -66,6 +67,19 @@ use Symfony\Component\Validator\Constraints as Assert;
         )
     ],
     normalizationContext: ["groups" => ["pokemon:read"]],
+)]
+#[ApiResource(
+    uriTemplate: '/me/pokemons/{idPokemon}/favorites',
+    operations: [
+        new Get(security: "is_granted('REVIEW_ME', object)", provider: FavoriteByMeAndPokemonProvider::class),
+    ],
+    uriVariables: [
+        'idPokemon' => new Link(
+            toProperty: 'pokemon',
+            fromClass: Pokemon::class,
+        )
+    ],
+    normalizationContext: ["groups" => ['favorite:read']],
 )]
 class Favorite
 {
