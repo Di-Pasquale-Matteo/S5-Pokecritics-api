@@ -111,7 +111,7 @@ class Review
     #[ORM\Column(type: Types::INTEGER)]
     #[Assert\NotBlank(groups: ['review:write'])]
     #[Assert\NotNull(groups: ['review:write'])]
-    #[Assert\Range(notInRangeMessage: 'The score should be a number between 0 and 5', min: 0, max: 5, groups:['review:write'])]
+    #[Assert\Range(notInRangeMessage: 'The score should be a number between 1 and 5', min: 1, max: 5, groups:['review:write'])]
     #[Groups(['review:read', 'review:write'])]
     private ?int $score = null;
 
