@@ -94,6 +94,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     uriTemplate: '/me/favorites/reviews',
     operations: [
         new GetCollection(
+            security: "is_granted('REVIEW_ME', object)",
             provider: FavoriteReviewProvider::class,
         )
     ],
