@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -19,6 +20,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Table(uniqueConstraints: [new ORM\UniqueConstraint(columns: ["reviewer_id", "subject_id"])])]
 #[UniqueEntity(fields: ['reviewer', 'subject'], message: "User cannot leave more than one review for a pokemon")]
 #[ApiResource(
@@ -34,9 +36,8 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     normalizationContext: ['groups' => ['review:read']],
     denormalizationContext: ['groups' => ['review:write']],
-    validationContext: ['groups' => ['Default', 'review:write']],
+    validationContext: ['groups' => ['Default', 'review:write']]
 )]
-// J'ai séparé Post des autres, car il n'utilisait pas le processor
 #[ApiResource(
     uriTemplate: '/reviews',
     operations: [
@@ -59,6 +60,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         )
     ],
     normalizationContext: ["groups" => ["review:read"]],
+    order: ['publicationDate' => 'DESC'],
 )]
 #[ApiResource(
     uriTemplate: '/pokemons/{idPokemon}/reviews',
@@ -72,6 +74,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         )
     ],
     normalizationContext: ["groups" => ['review:read']],
+    order: ['publicationDate' => 'DESC'],
 )]
 #[ApiResource(
     uriTemplate: '/me/pokemons/{idPokemon}/reviews',
@@ -121,6 +124,26 @@ class Review
     #[Assert\Length(min: 4, max: 255, minMessage: 'The review can\'t be shorter than 4 characters', maxMessage: 'The review can\'t be longer than 255 characters', groups: ['review:write'])]
     #[Groups(['review:read', 'review:write'])]
     private ?string $message = null;
+
+    #[ORM\Column]
+    #[ApiProperty(writable: false)]
+    #[Groups(['review:read'])]
+    private ?\DateTime $publicationDate = null;
+
+    #[ORM\PrePersist]
+    public function prePersistDatePublication() : void {
+        $this->publicationDate = new \DateTime();
+    }
+
+    public function getPublicationDate(): ?\DateTime
+    {
+        return $this->publicationDate;
+    }
+
+    public function setPublicationDate(?\DateTime $publicationDate): void
+    {
+        $this->publicationDate = $publicationDate;
+    }
 
     public function getId(): ?int
     {

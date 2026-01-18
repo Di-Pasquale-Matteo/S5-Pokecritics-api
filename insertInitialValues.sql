@@ -14,10 +14,10 @@ INSERT INTO `pokemon` (id, name, official_pokemon_id, image_url, hp, types, vali
 (4, 'Carapuce',    7, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png', 44, '["Water"]',            0);
 
 
-INSERT INTO `review` (reviewer_id, subject_id, score, message) VALUES
+INSERT INTO `review` (reviewer_id, subject_id, score, message, publication_date) VALUES
 -- Pikachu
-(1, 1, 5, 'Trop mignon et électrique !'),
-(3, 1, 4, 'Très efficace en vitesse'),
+(1, 1, 5, 'Trop mignon et électrique !','2025-03-10 12:12:33'),
+(3, 1, 4, 'Très efficace en vitesse', '2023-08-13 17:17:33'),
 -- Bulbizarre
-(2, 2, 3, 'Bon starter, un peu lent');
+(2, 2, 3, 'Bon starter, un peu lent', '2025-11-2 23:50:33');
 
