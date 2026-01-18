@@ -8,10 +8,10 @@ INSERT INTO `user` (id, login, roles, password, email_address) VALUES
 
 
 INSERT INTO `pokemon` (id, name, official_pokemon_id, image_url, hp, types, validated) VALUES
-(1, 'Pikachu',    25, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png', 55, '["Electric"]',         1),
-(2, 'Bulbizarre',  1, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png', 45, '["Grass","Poison"]',   1),
-(3, 'Salamèche',   4, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png', 39, '["Fire"]',             1),
-(4, 'Carapuce',    7, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png', 44, '["Water"]',            0);
+(1, 'Pikachu',    25, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png', 55, '["Electrik"]',         1),
+(2, 'Bulbizarre',  1, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png', 45, '["Plante","Poison"]',   1),
+(3, 'Salamèche',   4, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png', 39, '["Feu"]',             1),
+(4, 'Carapuce',    7, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png', 44, '["Eau"]',            0);
 
 
 INSERT INTO `review` (reviewer_id, subject_id, score, message, publication_date) VALUES
