@@ -36,9 +36,8 @@ use Symfony\Component\Validator\Constraints as Assert;
     ],
     normalizationContext: ['groups' => ['review:read']],
     denormalizationContext: ['groups' => ['review:write']],
-    validationContext: ['groups' => ['Default', 'review:write']],
+    validationContext: ['groups' => ['Default', 'review:write']]
 )]
-// J'ai séparé Post des autres, car il n'utilisait pas le processor
 #[ApiResource(
     uriTemplate: '/reviews',
     operations: [
@@ -61,6 +60,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         )
     ],
     normalizationContext: ["groups" => ["review:read"]],
+    order: ['publicationDate' => 'DESC'],
 )]
 #[ApiResource(
     uriTemplate: '/pokemons/{idPokemon}/reviews',
@@ -74,6 +74,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         )
     ],
     normalizationContext: ["groups" => ['review:read']],
+    order: ['publicationDate' => 'DESC'],
 )]
 #[ApiResource(
     uriTemplate: '/me/pokemons/{idPokemon}/reviews',
