@@ -71,6 +71,8 @@ Ce script crée :
     - deux utilisateurs standards
     - un administrateur
 
+L'administrateur a comme Pokemon favoris Pikachu et Salamèche.
+
 ### Comptes de test
 
 Utilisateur  
@@ -304,6 +306,15 @@ Autorisation :
 
 ---
 
+### GET /api/me/favorites/reviews
+
+Récupère les reviews associées aux Pokémon favoris de l’utilisateur connecté triée de la plus récente à la plus ancienne.
+
+Autorisation :
+- Être connecté
+
+---
+
 ### POST /api/reviews
 
 Crée une nouvelle review pour un Pokémon.
@@ -342,6 +353,61 @@ Supprime une review.
 Autorisation :
 - Être connecté
 - Être l’auteur de la review ou être administrateur
+
+
+## Favorite
+
+Les favoris permettent à un utilisateur de marquer des Pokémon comme favoris pour suivre l'évolution de ses reviews.
+
+---
+
+### GET /api/users/{idUser}/favorites
+
+Récupère la liste des favoris d’un utilisateur.
+
+Autorisation :
+- Aucune (accès public)
+
+---
+
+### GET /api/users/{idUser}/favorites-pokemon
+
+Récupère la liste des Pokémon marqués comme favoris par un utilisateur.
+
+Autorisation :
+- Aucune (accès public)
+
+---
+
+### GET /api/me/pokemons/{idPokemon}/favorites
+
+Récupère le favori de l’utilisateur connecté pour un Pokémon donné (s’il existe).
+
+Autorisation :
+- Être connecté
+
+---
+
+### POST /api/favorites
+
+Ajoute un Pokémon aux favoris de l’utilisateur connecté.
+
+Données à fournir :
+- user
+- pokemon
+
+Autorisation :
+- Être connecté
+
+---
+
+### DELETE /api/favorites/{id}
+
+Supprime un favori.
+
+Autorisation :
+- Être connecté
+- Être le propriétaire du favori ou être administrateur
 
 
 

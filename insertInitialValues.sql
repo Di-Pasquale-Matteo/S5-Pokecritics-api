@@ -21,3 +21,7 @@ INSERT INTO `review` (reviewer_id, subject_id, score, message, publication_date)
 -- Bulbizarre
 (2, 2, 3, 'Bon starter, un peu lent', '2025-11-2 23:50:33');
 
+
+INSERT INTO `favorite` (user_id, pokemon_id) VALUES
+(3,1),
+(3,3);
