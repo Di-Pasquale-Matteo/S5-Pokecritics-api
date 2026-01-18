@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\PokemonRepository;
+use App\State\PendingPokemonProvider;
 use App\State\PokemonProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -29,6 +30,12 @@ use Symfony\Component\Validator\Constraints as Assert;
     shortName: 'Pokemons',
     operations: [
         new GetCollection(),
+        new GetCollection(
+            uriTemplate: '/pokemons/pending',
+            normalizationContext: ['groups' => ['pokemon:read']],
+            security: "is_granted('ROLE_ADMIN')",
+            provider: PendingPokemonProvider::class
+        ),
         new Get(),
         new Post(
             denormalizationContext: ["groups" => ['pokemon:write']],
