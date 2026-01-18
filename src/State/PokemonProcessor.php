@@ -30,31 +30,16 @@ class PokemonProcessor implements ProcessorInterface
          * @var ?Pokemon $data
          */
 
-
         if ($operation instanceof Post) {
-            if ($this->security->isGranted('ROLE_ADMIN')) {
-                $data->setValidated(true);
-            } else {
-                $data->setValidated(false);
-            }
+            $data->setValidated($this->security->isGranted('ROLE_ADMIN'));
         }
 
-
-
-
-        if($data->getOfficialPokemonId() != null) {
-            $existing = $this->em->getRepository(Pokemon::class)->findOneBy([
-                'officialPokemonId' => $data->getOfficialPokemonId(),
-            ]);
-
-            if ($existing !== null) {
-                throw new UnprocessableEntityHttpException(
-                    'A Pokemon with this official id has already been processed'
-                );
-            }
-
-            $imageUrl = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" . $data->getOfficialPokemonId() . ".png";
-            $data->setImageUrl($imageUrl);
+        if ($data->getOfficialPokemonId()) {
+            $data->setImageUrl(
+                "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/"
+                . $data->getOfficialPokemonId()
+                . ".png"
+            );
         }
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
