@@ -1,8 +1,25 @@
-
 # PokeCritics
 
 PokeCritics est une application web permettant aux utilisateurs de consulter des Pokémon et de leur attribuer des reviews (notes et commentaires).
 Un système de validation est mis en place afin que seuls les Pokémon approuvés soient visibles et notables par les utilisateurs.
+
+---
+
+
+## Sommaire
+
+- [Accès au projet](#accès-au-projet)
+- [Dépôts GitLab](#dépôts-gitlab)
+- [Équipe et investissement](#équipe-et-investissement)
+- [Peupler la base de données](#peupler-la-base-de-données)
+  - [Comptes de test](#comptes-de-test)
+- [Thème du projet](#thème-du-projet)
+- [Routes API](#routes-api)
+  - [Auth](#apiauth)
+  - [User](#user)
+  - [Pokemon](#pokemon)
+  - [Review](#review)
+- [Tests](#tests)
 
 ---
 
@@ -324,3 +341,16 @@ Supprime une review.
 Autorisation :
 - Être connecté
 - Être l’auteur de la review ou être administrateur
+
+
+
+## Tests
+
+Des tests unitaires ont été initialement mis en place au début du projet.  
+Cependant, des problématiques de configuration ont rendu leur maintien et leur évolution trop coûteux en temps par rapport au planning global du semestre. Nous avons donc fait le choix de ne pas les faire évoluer en parallèle des nouvelles fonctionnalités.
+
+La majorité des tests a ainsi été réalisée **manuellement**, notamment à l’aide de :
+- Postman et de l’interface fournie par API Platform pour tester l’API,
+- l’application front‑end pour les tests d’intégration et de validation des fonctionnalités.
+
+Cette approche nous a permis de vérifier le bon fonctionnement des principales fonctionnalités tout en respectant les contraintes de temps du projet.
