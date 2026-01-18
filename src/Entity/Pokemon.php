@@ -13,11 +13,16 @@ use App\Repository\PokemonRepository;
 use App\State\PokemonProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Validator\Constraints as Assert;
 
+#[UniqueEntity(
+    fields: ['officialPokemonId'],
+    message: 'A Pokemon with this official id already exists.'
+)]
 #[ORM\Entity(repositoryClass: PokemonRepository::class)]
 #[ORM\Table(uniqueConstraints: [new ORM\UniqueConstraint(columns: ["officialPokemonId"])])]
 #[ApiResource(

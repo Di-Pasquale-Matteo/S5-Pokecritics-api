@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\ReviewRepository;
+use App\State\ReviewByMeAndPokemonProvider;
 use App\State\ReviewProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -23,10 +24,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(),
-        new Post(
-            security: "is_granted('REVIEW_POST', object)",
-            processor: ReviewProcessor::class
-        ),
         new Patch(
             security: "is_granted('REVIEW_EDIT', object)",
             processor: ReviewProcessor::class
@@ -38,6 +35,17 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['review:read']],
     denormalizationContext: ['groups' => ['review:write']],
     validationContext: ['groups' => ['Default', 'review:write']],
+)]
+// J'ai séparé Post des autres, car il n'utilisait pas le processor
+#[ApiResource(
+    uriTemplate: '/reviews',
+    operations: [
+        new Post(
+            security: "is_granted('REVIEW_POST', object)",
+            processor: ReviewProcessor::class
+        )
+    ],
+    denormalizationContext: ['groups' => ['review:write']],
 )]
 #[ApiResource(
     uriTemplate: '/users/{idUser}/reviews',
@@ -56,6 +64,19 @@ use Symfony\Component\Validator\Constraints as Assert;
     uriTemplate: '/pokemons/{idPokemon}/reviews',
     operations: [
         new GetCollection(),
+    ],
+    uriVariables: [
+        'idPokemon' => new Link(
+            toProperty: 'subject',
+            fromClass: Pokemon::class,
+        )
+    ],
+    normalizationContext: ["groups" => ['review:read']],
+)]
+#[ApiResource(
+    uriTemplate: '/me/pokemons/{idPokemon}/reviews',
+    operations: [
+        new Get(security: "is_granted('REVIEW_ME', object)", provider: ReviewByMeAndPokemonProvider::class),
     ],
     uriVariables: [
         'idPokemon' => new Link(
