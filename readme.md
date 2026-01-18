@@ -233,7 +233,7 @@ Autorisation :
 - Être connecté
 
 Remarque :
-- Le Pokémon créé n’est pas validé par défaut.
+- Le Pokémon créé n’est pas validé par défaut sauf si l'utilisateur connecté est admin.
 
 ---
 
